@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Staff - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Staff Management</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/dashboard}">Dashboard</a>
+
+    <a th:href="@{/clients}">Clients</a>
+
+    <a th:href="@{/services}">Manage Services</a>
+
+    <a th:href="@{/staff}">Staff</a>
+
+    <a th:href="@{/appointments}">Appointments</a>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="admin-page">
+
+  <div class="admin-heading">
+
+        <span class="eyebrow">
+            SALON MANAGEMENT
+        </span>
+
+    <h2>Staff Management</h2>
+
+    <p>
+      Manage your salon's professionals,
+      contact information and staff roles.
+    </p>
+
+  </div>
+
+  <!-- Displays staff management feedback -->
+  <div class="alert alert-error"
+       role="alert"
+       th:if="${error}"
+       th:text="${error}">
+  </div>
+
+  <div class="alert alert-success"
+       role="status"
+       th:if="${success}"
+       th:text="${success}">
+  </div>
+
+  <section class="admin-panel">
+
+    <div class="admin-panel-heading">
+
+      <h2>Add New Staff Member</h2>
+
+      <p>
+        Enter the professional's personal
+        and employment information.
+      </p>
+
+    </div>
+
+    <!-- Collects information for a new staff member -->
+    <form th:action="@{/staff/add}"
+          method="post"
+          class="admin-form">
+
+      <div class="admin-form-grid staff-form-grid">
+
+        <div class="admin-field">
+
+          <label for="name">Full name</label>
+
+          <input type="text"
+                 id="name"
+                 name="name"
+                 placeholder="Enter full name"
+                 required>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="email">Email address</label>
+
+          <input type="email"
+                 id="email"
+                 name="email"
+                 placeholder="Enter email address"
+                 required>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="phone">Phone number</label>
+
+          <input type="tel"
+                 id="phone"
+                 name="phone"
+                 placeholder="Enter phone number"
+                 required>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="role">Role</label>
+
+          <!-- Restricts staff profiles to supported roles -->
+          <select id="role"
+                  name="role"
+                  required>
+
+            <option value="Staff">
+              Staff
+            </option>
+
+            <option value="Manager">
+              Manager
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+      <div class="admin-form-actions">
+
+        <button type="submit"
+                class="admin-primary-button">
+
+          + Add Staff Member
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <section class="admin-panel">
+
+    <div class="admin-list-heading">
+
+      <div>
+
+        <h2>Registered Staff</h2>
+
+        <p>
+          View and manage your salon professionals.
+        </p>
+
+      </div>
+
+      <!-- Displays the total number of staff members -->
+      <span class="admin-record-count"
+            th:text="${staffMembers.size() + ' staff members'}">
+            </span>
+
+    </div>
+
+    <!-- Displays an empty state when no staff members exist -->
+    <div class="admin-empty-state"
+         th:if="${staffMembers.isEmpty()}">
+
+      <h3>No staff members registered yet.</h3>
+
+      <p>
+        Add your first professional using
+        the form above.
+      </p>
+
+    </div>
+
+    <!-- Displays registered staff information -->
+    <div class="admin-table-wrapper"
+         th:unless="${staffMembers.isEmpty()}">
+
+      <table class="admin-table">
+
+        <thead>
+
+        <tr>
+          <th>ID</th>
+          <th>Full Name</th>
+          <th>Email Address</th>
+          <th>Phone Number</th>
+          <th>Role</th>
+          <th>Actions</th>
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        <tr th:each="staff : ${staffMembers}">
+
+          <td class="record-id"
+              th:text="${'#' + staff.id}">
+          </td>
+
+          <td class="record-name"
+              th:text="${staff.name}">
+          </td>
+
+          <td th:text="${staff.email}">
+          </td>
+
+          <td th:text="${staff.phone}">
+          </td>
+
+          <td>
+
+            <!-- Distinguishes staff profile roles visually -->
+            <span class="staff-role"
+                  th:classappend="${#strings.toLowerCase(staff.role)}"
+                  th:text="${staff.role}">
+                        </span>
+
+          </td>
+
+          <td>
+
+            <div class="admin-table-actions">
+
+              <a class="admin-edit-button"
+                 th:href="@{/staff/edit(id=${staff.id})}">
+
+                Edit
+
+              </a>
+
+              <!-- Requests confirmation before deleting a staff member -->
+              <form th:action="@{/staff/delete}"
+                    method="post"
+                    onsubmit="return confirm('Are you sure you want to delete this staff member?');">
+
+                <input type="hidden"
+                       name="id"
+                       th:value="${staff.id}">
+
+                <button type="submit"
+                        class="admin-delete-button">
+
+                  Delete
+
+                </button>
+
+              </form>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- Provides access to staff account creation -->
+  <section class="staff-account-panel">
+
+    <div>
+
+            <span class="eyebrow">
+                ACCOUNT MANAGEMENT
+            </span>
+
+      <h2>Staff Accounts</h2>
+
+      <p>
+        Create login credentials for existing
+        staff members and provide access to
+        the salon management system.
+      </p>
+
+    </div>
+
+    <a class="booking-button"
+       th:href="@{/staff/accounts}">
+
+      Manage Staff Accounts →
+
+    </a>
+
+  </section>
+
+  <a class="back-link" th:href="@{/}">
+    ← Back to Home
+  </a>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Salon Management System</p>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

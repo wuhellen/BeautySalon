@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Edit Appointment - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Appointment Management</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/clients}">Clients</a>
+
+    <a th:href="@{/appointments}">Appointments</a>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="admin-page admin-edit-page">
+
+  <div class="admin-heading">
+
+        <span class="eyebrow">
+            APPOINTMENT MANAGEMENT
+        </span>
+
+    <h2>Edit Appointment</h2>
+
+    <p>
+      Update booking information, selected treatments
+      and appointment schedules.
+    </p>
+
+  </div>
+
+  <!-- Displays appointment update feedback -->
+  <div class="alert alert-error"
+       role="alert"
+       th:if="${error}"
+       th:text="${error}">
+  </div>
+
+  <div class="alert alert-success"
+       role="status"
+       th:if="${success}"
+       th:text="${success}">
+  </div>
+
+  <section class="admin-panel admin-edit-panel">
+
+    <!-- Identifies the appointment being edited -->
+    <div class="edit-record-header">
+
+      <div class="edit-record-avatar"
+           th:text="${#strings.substring(appointment.service.name, 0, 1)}">
+      </div>
+
+      <div>
+
+        <h2 th:text="${appointment.service.name}">
+        </h2>
+
+        <p th:text="${'Appointment #' + appointment.id}">
+        </p>
+
+        <span class="admin-appointment-status"
+              th:classappend="${#strings.toLowerCase(appointment.status)}"
+              th:text="${appointment.status}">
+                </span>
+
+      </div>
+
+    </div>
+
+    <!-- Updates the selected appointment information -->
+    <form class="admin-form admin-edit-form"
+          th:action="@{/appointments/update}"
+          method="post">
+
+      <input type="hidden"
+             name="id"
+             th:value="${appointment.id}">
+
+      <div class="admin-field">
+
+        <label for="clientId">Client</label>
+
+        <!-- Preserves the currently selected client -->
+        <select id="clientId"
+                name="clientId"
+                required>
+
+          <option th:each="client : ${clients}"
+                  th:value="${client.id}"
+                  th:text="${client.name}"
+                  th:selected="${client.id == appointment.client.id}">
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="admin-field">
+
+        <label for="serviceId">Service</label>
+
+        <!-- Preserves the currently selected treatment -->
+        <select id="serviceId"
+                name="serviceId"
+                required>
+
+          <option th:each="service : ${services}"
+                  th:value="${service.id}"
+                  th:text="${service.name + ' - ' + service.description}"
+                  th:selected="${service.id == appointment.service.id}">
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="admin-field">
+
+        <label for="staffId">Professional</label>
+
+        <!-- Preserves the currently assigned professional -->
+        <select id="staffId"
+                name="staffId"
+                required>
+
+          <option th:each="staff : ${staffMembers}"
+                  th:value="${staff.id}"
+                  th:text="${staff.name}"
+                  th:selected="${staff.id == appointment.staff.id}">
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="admin-form-grid service-form-grid">
+
+        <div class="admin-field">
+
+          <label for="date">Appointment date</label>
+
+          <input type="date"
+                 id="date"
+                 name="date"
+                 th:value="${appointment.date}"
+                 required>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="time">Appointment time</label>
+
+          <input type="time"
+                 id="time"
+                 name="time"
+                 th:value="${appointment.time}"
+                 required>
+
+        </div>
+
+      </div>
+
+      <!-- Explains the confirmation requirement after editing -->
+      <div class="booking-notice">
+
+        <strong>Appointment information</strong>
+
+        <p>
+          Updated appointments will return to
+          Pending status and must be confirmed again.
+        </p>
+
+        <p>
+          The selected professional must be available
+          at the new appointment date and time.
+        </p>
+
+      </div>
+
+      <div class="admin-edit-actions">
+
+        <button type="submit"
+                class="admin-primary-button">
+
+          Save Changes
+
+        </button>
+
+        <a class="admin-cancel-button"
+           th:href="@{/appointments}">
+
+          Cancel
+
+        </a>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <a class="back-link"
+     th:href="@{/appointments}">
+
+    ← Back to Appointment Management
+
+  </a>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Salon Management System</p>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

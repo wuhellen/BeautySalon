@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Register - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Your Beauty. Your Moment.</p>
+  </div>
+
+  <nav>
+    <a th:href="@{/}">Home</a>
+    <a th:href="@{/catalogue}">Our Services</a>
+    <a th:href="@{/login}">Login</a>
+  </nav>
+
+</header>
+
+<main class="auth-page">
+
+  <section class="auth-layout register-layout">
+
+    <!-- Presents the salon identity alongside the registration form -->
+    <div class="auth-visual">
+
+      <img th:src="@{/images/salon-hero.jpg}"
+           alt="Black and white portrait of a woman with flowing hair">
+
+      <div class="auth-overlay">
+
+                <span class="eyebrow">
+                    YOUR BEAUTY. YOUR MOMENT.
+                </span>
+
+        <h2>Make time for yourself.</h2>
+
+        <p>
+          Discover a personalised beauty experience
+          and enjoy treatments designed around you.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="auth-content">
+
+      <span class="eyebrow">JOIN BEAUTYSALON</span>
+
+      <h2>Create your account.</h2>
+
+      <p class="auth-description">
+        Register to book and manage your appointments
+        in one place.
+      </p>
+
+      <!-- Displays registration validation errors -->
+      <div class="alert alert-error"
+           role="alert"
+           th:if="${error}"
+           th:text="${error}">
+      </div>
+
+      <!-- Collects customer information for registration -->
+      <form th:action="@{/register}" method="post">
+
+        <label for="name">Full name</label>
+
+        <input type="text"
+               id="name"
+               name="name"
+               th:value="${name}"
+               placeholder="Enter your full name"
+               autocomplete="name"
+               required>
+
+        <label for="email">Email address</label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               th:value="${email}"
+               placeholder="Enter your email"
+               autocomplete="email"
+               required>
+
+        <label for="phone">Phone number</label>
+
+        <input type="tel"
+               id="phone"
+               name="phone"
+               th:value="${phone}"
+               placeholder="Enter your phone number"
+               autocomplete="tel"
+               required>
+
+        <label for="password">Password</label>
+
+        <input type="password"
+               id="password"
+               name="password"
+               placeholder="Create your password"
+               autocomplete="new-password"
+               minlength="8"
+               aria-describedby="password-hint"
+               required>
+
+        <!-- Informs customers about password requirements -->
+        <p class="password-hint" id="password-hint">
+          Use at least 8 characters and choose a strong,
+          unique password.
+        </p>
+
+        <label for="confirmPassword">
+          Confirm password
+        </label>
+
+        <input type="password"
+               id="confirmPassword"
+               name="confirmPassword"
+               placeholder="Confirm your password"
+               autocomplete="new-password"
+               minlength="8"
+               required>
+
+        <button type="submit"
+                class="auth-submit">
+
+          Create Account
+
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+
+        <p>
+          Already have an account?
+
+          <a th:href="@{/login}">
+            Sign In
+          </a>
+        </p>
+
+      </div>
+
+      <a class="back-link" th:href="@{/}">
+        ← Back to Home
+      </a>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Your Beauty. Your Moment.</p>
+
+  <div class="footer-links">
+
+    <a th:href="@{/}">Home</a>
+    <a th:href="@{/catalogue}">Our Services</a>
+
+  </div>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

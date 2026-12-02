@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Book Appointment - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Your Beauty. Your Moment.</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/catalogue}">Our Services</a>
+
+    <a th:href="@{/customer/book}">
+      Book Appointment
+    </a>
+
+    <a th:href="@{/customer/appointments}">
+      My Appointments
+    </a>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="booking-page">
+
+  <div class="booking-heading">
+
+        <span class="eyebrow">
+            YOUR NEXT BEAUTY MOMENT
+        </span>
+
+    <h2>Book your appointment.</h2>
+
+    <p>
+      Take a moment for yourself.
+      We'll take care of the rest.
+    </p>
+
+  </div>
+
+  <div class="booking-layout">
+
+    <section class="booking-section">
+
+      <h2>Appointment Details</h2>
+
+      <p class="booking-description">
+        Select your preferred service,
+        professional, date and time.
+      </p>
+
+      <!-- Displays booking validation errors -->
+      <div class="alert alert-error"
+           role="alert"
+           th:if="${error}"
+           th:text="${error}">
+      </div>
+
+      <!-- Informs customers when booking is unavailable -->
+      <div class="empty-state"
+           th:if="${#lists.isEmpty(services) or #lists.isEmpty(staffMembers)}">
+
+        <h3>Booking Unavailable</h3>
+
+        <p>
+          Online booking is currently unavailable.
+          Please check back later.
+        </p>
+
+      </div>
+
+      <!-- Collects the customer's preferred booking details -->
+      <form th:action="@{/customer/book}"
+            method="post"
+            th:unless="${#lists.isEmpty(services) or #lists.isEmpty(staffMembers)}">
+
+        <label for="serviceId">
+          Select service
+        </label>
+
+        <select id="serviceId"
+                name="serviceId"
+                required>
+
+          <option value="">
+            Choose a service
+          </option>
+
+          <option th:each="service : ${services}"
+                  th:value="${service.id}"
+                  th:text="${service.name + ' - €'
+                  + #numbers.formatDecimal(service.price, 1, 'NONE', 2, 'POINT')
+                  + ' (' + service.duration + ' minutes)'}">
+          </option>
+
+        </select>
+
+        <label for="staffId">
+          Select professional
+        </label>
+
+        <select id="staffId"
+                name="staffId"
+                required>
+
+          <option value="">
+            Choose a professional
+          </option>
+
+          <option th:each="staff : ${staffMembers}"
+                  th:value="${staff.id}"
+                  th:text="${staff.name}">
+          </option>
+
+        </select>
+
+        <div class="booking-date-time">
+
+          <div class="booking-field">
+
+            <label for="date">
+              Appointment date
+            </label>
+
+            <!-- Prevents selection of past dates -->
+            <input type="date"
+                   id="date"
+                   name="date"
+                   th:min="${today}"
+                   required>
+
+          </div>
+
+          <div class="booking-field">
+
+            <label for="time">
+              Appointment time
+            </label>
+
+            <input type="time"
+                   id="time"
+                   name="time"
+                   required>
+
+          </div>
+
+        </div>
+
+        <!-- Explains the appointment confirmation process -->
+        <div class="booking-notice">
+
+          <strong>Appointment confirmation</strong>
+
+          <p>
+            Your appointment will remain pending
+            until confirmed by the salon.
+          </p>
+
+        </div>
+
+        <button type="submit"
+                class="booking-submit">
+
+          Book Appointment
+
+        </button>
+
+      </form>
+
+      <a class="back-link"
+         th:href="@{/catalogue}">
+
+        ← Back to Services
+
+      </a>
+
+    </section>
+
+    <!-- Provides information about the booking process -->
+    <aside class="booking-sidebar">
+
+      <img class="booking-image"
+           th:src="@{/images/salon-hero.jpg}"
+           alt="Black and white portrait of a woman with flowing hair">
+
+      <div class="booking-sidebar-content">
+
+                <span class="eyebrow">
+                    THE BEAUTYSALON EXPERIENCE
+                </span>
+
+        <h2>Your moment of beauty.</h2>
+
+        <p>
+          Enjoy personalised care in a relaxing
+          and welcoming environment.
+        </p>
+
+        <div class="booking-steps">
+
+          <div class="booking-step">
+
+            <span class="step-number">01</span>
+
+            <div>
+              <h3>Choose your treatment</h3>
+
+              <p>
+                Explore our available beauty services.
+              </p>
+            </div>
+
+          </div>
+
+          <div class="booking-step">
+
+            <span class="step-number">02</span>
+
+            <div>
+              <h3>Plan your visit</h3>
+
+              <p>
+                Select your professional,
+                preferred date and time.
+              </p>
+            </div>
+
+          </div>
+
+          <div class="booking-step">
+
+            <span class="step-number">03</span>
+
+            <div>
+              <h3>Await confirmation</h3>
+
+              <p>
+                Check your appointment status
+                in My Appointments.
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+        <a class="outline-button"
+           th:href="@{/customer/appointments}">
+
+          View My Appointments
+
+        </a>
+
+      </div>
+
+    </aside>
+
+  </div>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Your Beauty. Your Moment.</p>
+
+  <div class="footer-links">
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/catalogue}">Our Services</a>
+
+  </div>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

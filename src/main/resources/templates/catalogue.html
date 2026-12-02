@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Our Services - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Your Beauty. Your Moment.</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/catalogue}">Our Services</a>
+
+    <!-- Displays authentication options for visitors -->
+    <a th:unless="${loggedIn}"
+       th:href="@{/login}">
+      Login
+    </a>
+
+    <a th:unless="${loggedIn}"
+       th:href="@{/register}">
+      Register
+    </a>
+
+    <!-- Displays customer navigation -->
+    <a th:if="${isCustomer}"
+       th:href="@{/customer/book}">
+      Book Appointment
+    </a>
+
+    <a th:if="${isCustomer}"
+       th:href="@{/customer/appointments}">
+      My Appointments
+    </a>
+
+    <!-- Displays management navigation based on account permissions -->
+    <a th:if="${isManager}"
+       th:href="@{/dashboard}">
+      Dashboard
+    </a>
+
+    <a th:if="${isManager}"
+       th:href="@{/services}">
+      Manage Services
+    </a>
+
+    <a th:if="${isStaff or isManager}"
+       th:href="@{/appointments}">
+      Appointments
+    </a>
+
+    <form th:if="${loggedIn}"
+          th:action="@{/logout}"
+          method="post">
+
+      <button type="submit">Logout</button>
+
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="catalogue-page">
+
+  <section class="catalogue-banner">
+
+    <span class="eyebrow">
+      OUR BEAUTY COLLECTION
+    </span>
+
+    <h2>Beauty, tailored to you.</h2>
+
+    <p>
+      Discover treatments designed to make you
+      look and feel your best.
+    </p>
+
+  </section>
+
+  <section class="catalogue-section">
+
+    <div class="catalogue-heading">
+
+      <span class="eyebrow">
+        EXPLORE OUR TREATMENTS
+      </span>
+
+      <h2>Our Services</h2>
+
+      <p>
+        Find the perfect treatment for your
+        next beauty moment.
+      </p>
+
+    </div>
+
+    <!-- Displays an empty state when no services are available -->
+    <div class="empty-state"
+         th:if="${#lists.isEmpty(services)}">
+
+      <h3>Coming Soon</h3>
+
+      <p>
+        No services are currently available.
+        Please check back later.
+      </p>
+
+    </div>
+
+    <!-- Displays services retrieved from the database -->
+    <div class="catalogue-grid"
+         th:unless="${#lists.isEmpty(services)}">
+
+      <article class="service-card"
+               th:each="service : ${services}">
+
+        <!-- Preserves original images and assigns individual images to other services -->
+        <img class="service-image"
+             th:src="@{${#strings.equalsIgnoreCase(service.name, 'Haircut')
+                         ? '/images/hair.jpg'
+                         : (#strings.equalsIgnoreCase(service.name, 'Manicure')
+                         ? '/images/nails.jpg'
+                         : (#strings.equalsIgnoreCase(service.name, 'Facial Treatment')
+                         ? '/images/facial.jpg'
+                         : '/images/' + #strings.replace(#strings.toLowerCase(#strings.trim(service.name)), ' ', '-') + '.jpg'))}}"
+             th:alt="${'Beauty treatment illustration for ' + service.name}"
+             th:attr="data-fallback=@{/images/salon-hero.jpg}"
+             onerror="this.onerror=null; this.src=this.dataset.fallback;"
+             loading="lazy">
+
+        <div class="service-card-content">
+
+          <h3 th:text="${service.name}">
+          </h3>
+
+          <p class="service-description"
+             th:text="${service.description}">
+          </p>
+
+          <div class="service-details">
+
+            <!-- Formats prices consistently using a decimal point -->
+            <p class="service-price"
+               th:text="${'€' + #numbers.formatDecimal(service.price, 1, 'NONE', 2, 'POINT')}">
+            </p>
+
+            <span class="service-duration"
+                  th:text="${service.duration + ' minutes'}">
+            </span>
+
+          </div>
+
+        </div>
+
+      </article>
+
+    </div>
+
+    <!-- Displays role-specific actions when services are available -->
+    <div class="catalogue-actions"
+         th:unless="${#lists.isEmpty(services)}">
+
+      <!-- Encourages visitors to access or create a customer account -->
+      <div th:unless="${loggedIn}">
+
+        <h3>Ready for your next beauty moment?</h3>
+
+        <p>
+          Sign in or create a customer account
+          to arrange your appointment.
+        </p>
+
+        <div class="catalogue-action-buttons">
+
+          <a class="booking-button"
+             th:href="@{/login}">
+            Log In
+          </a>
+
+          <a class="outline-button"
+             th:href="@{/register}">
+            Create Account
+          </a>
+
+        </div>
+
+      </div>
+
+      <!-- Provides direct access to customer booking features -->
+      <div th:if="${isCustomer}">
+
+        <h3>Ready for your next beauty moment?</h3>
+
+        <p>
+          Choose your preferred treatment
+          and book your next appointment.
+        </p>
+
+        <div class="catalogue-action-buttons">
+
+          <a class="booking-button"
+             th:href="@{/customer/book}">
+            Book Appointment
+          </a>
+
+          <a class="outline-button"
+             th:href="@{/customer/appointments}">
+            My Appointments
+          </a>
+
+        </div>
+
+      </div>
+
+      <!-- Provides staff access to appointment management -->
+      <div th:if="${isStaff}">
+
+        <h3>Salon Operations</h3>
+
+        <p>
+          Manage customer bookings and
+          organise appointment schedules.
+        </p>
+
+        <div class="catalogue-action-buttons">
+
+          <a class="booking-button"
+             th:href="@{/appointments}">
+            Manage Appointments
+          </a>
+
+          <a class="outline-button"
+             th:href="@{/}">
+            Back to Home
+          </a>
+
+        </div>
+
+      </div>
+
+      <!-- Provides managers with service management options -->
+      <div th:if="${isManager}">
+
+        <h3>Manage Your Beauty Collection</h3>
+
+        <p>
+          Update available treatments,
+          pricing and service duration.
+        </p>
+
+        <div class="catalogue-action-buttons">
+
+          <a class="booking-button"
+             th:href="@{/services}">
+            Manage Services
+          </a>
+
+          <a class="outline-button"
+             th:href="@{/dashboard}">
+            Dashboard
+          </a>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Your Beauty. Your Moment.</p>
+
+  <div class="footer-links">
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/catalogue}">Our Services</a>
+
+  </div>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Login - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Your Beauty. Your Moment.</p>
+  </div>
+
+  <nav>
+    <a th:href="@{/}">Home</a>
+    <a th:href="@{/catalogue}">Our Services</a>
+    <a th:href="@{/register}">Register</a>
+  </nav>
+
+</header>
+
+<main class="auth-page">
+
+  <section class="auth-layout">
+
+    <!-- Presents the salon identity alongside the form -->
+    <div class="auth-visual">
+
+      <img th:src="@{/images/salon-hero.jpg}"
+           alt="Black and white portrait of a woman with flowing hair">
+
+      <div class="auth-overlay">
+
+                <span class="eyebrow">
+                    YOUR BEAUTY. YOUR MOMENT.
+                </span>
+
+        <h2>Your beauty journey starts here.</h2>
+
+        <p>
+          A space dedicated to beauty,
+          confidence and personal care.
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="auth-content">
+
+      <span class="eyebrow">WELCOME BACK</span>
+
+      <h2>Sign in.</h2>
+
+      <p class="auth-description">
+        Enter your details to access your account.
+      </p>
+
+      <!-- Displays authentication feedback -->
+      <div class="alert alert-error"
+           role="alert"
+           th:if="${param.error}">
+
+        Invalid email or password.
+
+      </div>
+
+      <div class="alert alert-success"
+           role="status"
+           th:if="${param.logout}">
+
+        You have been logged out successfully.
+
+      </div>
+
+      <!-- Displays successful registration feedback -->
+      <div class="alert alert-success"
+           role="status"
+           th:if="${success}"
+           th:text="${success}">
+      </div>
+
+      <!-- Submits credentials to Spring Security -->
+      <form th:action="@{/login}" method="post">
+
+        <label for="email">Email address</label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               placeholder="Enter your email"
+               autocomplete="username"
+               required>
+
+        <label for="password">Password</label>
+
+        <input type="password"
+               id="password"
+               name="password"
+               placeholder="Enter your password"
+               autocomplete="current-password"
+               required>
+
+        <button type="submit"
+                class="auth-submit">
+
+          Sign In
+
+        </button>
+
+      </form>
+
+      <div class="auth-switch">
+
+        <p>
+          New to BeautySalon?
+
+          <a th:href="@{/register}">
+            Create Account
+          </a>
+        </p>
+
+      </div>
+
+      <a class="back-link" th:href="@{/}">
+        ← Back to Home
+      </a>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Your Beauty. Your Moment.</p>
+
+  <div class="footer-links">
+    <a th:href="@{/}">Home</a>
+    <a th:href="@{/catalogue}">Our Services</a>
+  </div>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

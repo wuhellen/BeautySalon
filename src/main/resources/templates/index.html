@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BeautySalon | Your Beauty, Your Moment</title>
+
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+    <div class="brand">
+        <h1>BeautySalon</h1>
+        <p>Your Beauty. Your Moment.</p>
+    </div>
+
+    <nav>
+
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/catalogue}">Our Services</a>
+
+        <!-- Displays authentication options for visitors -->
+        <th:block th:unless="${loggedIn}">
+
+            <a th:href="@{/login}">Login</a>
+            <a th:href="@{/register}">Register</a>
+
+        </th:block>
+
+        <th:block th:if="${loggedIn}">
+
+            <!-- Restricts navigation options by account role -->
+            <a th:if="${isManager}"
+               th:href="@{/dashboard}">Dashboard</a>
+
+            <a th:if="${isManager or isStaff}"
+               th:href="@{/clients}">Clients</a>
+
+            <a th:if="${isManager}"
+               th:href="@{/services}">Manage Services</a>
+
+            <a th:if="${isManager}"
+               th:href="@{/staff}">Staff</a>
+
+            <a th:if="${isManager}"
+               th:href="@{/staff/accounts}">Staff Accounts</a>
+
+            <a th:if="${isManager or isStaff}"
+               th:href="@{/appointments}">Appointments</a>
+
+            <th:block th:if="${isCustomer}">
+
+                <a th:href="@{/customer/book}">
+                    Book Appointment
+                </a>
+
+                <a th:href="@{/customer/appointments}">
+                    My Appointments
+                </a>
+
+            </th:block>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">Logout</button>
+            </form>
+
+        </th:block>
+
+    </nav>
+
+</header>
+
+<!-- Public and customer homepage -->
+<main class="public-home"
+      th:if="${!loggedIn or isCustomer == true}">
+
+    <section class="hero-section">
+
+        <div class="hero-content">
+
+            <span class="eyebrow">
+                BEAUTY • CARE • CONFIDENCE
+            </span>
+
+            <h2>Discover the beauty in you.</h2>
+
+            <p>
+                Experience personalised beauty treatments
+                in an elegant and welcoming environment.
+                Take a moment for yourself and let your
+                natural beauty shine.
+            </p>
+
+            <div class="hero-actions">
+
+                <!-- Redirects visitors to authentication before booking -->
+                <a th:unless="${loggedIn}"
+                   th:href="@{/login}"
+                   class="booking-button">
+                    Book Appointment
+                </a>
+
+                <a th:if="${isCustomer == true}"
+                   th:href="@{/customer/book}"
+                   class="booking-button">
+                    Book Appointment
+                </a>
+
+                <a th:href="@{/catalogue}"
+                   class="outline-button">
+                    Explore Services
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-image">
+
+            <img th:src="@{/images/salon-hero.jpg}"
+                 alt="Black and white portrait of a woman with flowing hair">
+
+        </div>
+
+    </section>
+
+    <!-- Introduces the salon experience -->
+    <section class="home-intro">
+
+        <span class="eyebrow">WELCOME TO BEAUTYSALON</span>
+
+        <h2>A little luxury, just for you.</h2>
+
+        <p>
+            We believe beauty is about feeling confident,
+            comfortable and cared for. Discover a space
+            dedicated to your wellbeing and personal style.
+        </p>
+
+    </section>
+
+    <!-- Presents beauty inspiration and links to the live catalogue -->
+    <section class="featured-services">
+
+        <span class="eyebrow">BEAUTY INSPIRATION</span>
+
+        <h2>Find your next moment of beauty.</h2>
+
+        <div class="featured-grid">
+
+            <article class="featured-card">
+
+                <img th:src="@{/images/hair.jpg}"
+                     alt="Professional hair styling"
+                     loading="lazy">
+
+                <div class="featured-content">
+
+                    <h3>Hair Styling</h3>
+
+                    <p>
+                        Discover inspiration for beautiful,
+                        healthy and effortlessly styled hair.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="featured-card">
+
+                <img th:src="@{/images/nails.jpg}"
+                     alt="Elegant manicure"
+                     loading="lazy">
+
+                <div class="featured-content">
+
+                    <h3>Nail Treatments</h3>
+
+                    <p>
+                        Express your personal style
+                        with beautifully cared-for nails.
+                    </p>
+
+                </div>
+
+            </article>
+
+            <article class="featured-card">
+
+                <img th:src="@{/images/facial.jpg}"
+                     alt="Relaxing facial treatment"
+                     loading="lazy">
+
+                <div class="featured-content">
+
+                    <h3>Facial Treatments</h3>
+
+                    <p>
+                        Take inspiration from relaxing
+                        skincare and beauty rituals.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <a th:href="@{/catalogue}" class="booking-button">
+            View Available Services
+        </a>
+
+    </section>
+
+    <section class="home-cta">
+
+        <h2>Your next beauty moment starts here.</h2>
+
+        <p>Explore our available treatments and plan your visit.</p>
+
+        <a th:unless="${loggedIn}"
+           th:href="@{/register}"
+           class="booking-button">
+            Create Your Account
+        </a>
+
+        <a th:if="${isCustomer == true}"
+           th:href="@{/customer/book}"
+           class="booking-button">
+            Book Your Appointment
+        </a>
+
+    </section>
+
+</main>
+
+<!-- Administrative homepage for managers and employees -->
+<main class="management-home"
+      th:if="${loggedIn and (isManager == true or isStaff == true)}">
+
+    <section class="management-welcome">
+
+        <span class="eyebrow">BEAUTYSALON MANAGEMENT</span>
+
+        <h2>Welcome back.</h2>
+
+        <p>
+            Manage your salon operations from one place.
+        </p>
+
+        <div class="account-info">
+
+            <strong th:text="${email}"></strong>
+
+            <span class="role-badge"
+                  th:if="${isManager}">Manager</span>
+
+            <span class="role-badge"
+                  th:if="${isStaff}">Staff</span>
+
+        </div>
+
+    </section>
+
+    <h2>Quick Access</h2>
+
+    <div class="quick-access-grid">
+
+        <a th:if="${isManager}"
+           th:href="@{/dashboard}"
+           class="quick-access-card">
+
+            <span class="card-number">01</span>
+            <h3>Dashboard</h3>
+            <p>Monitor salon activity and statistics.</p>
+            <span class="card-link">View Dashboard →</span>
+
+        </a>
+
+        <a th:href="@{/clients}"
+           class="quick-access-card">
+
+            <span class="card-number"
+                  th:text="${isManager ? '02' : '01'}">
+</span>
+            <h3>Clients</h3>
+            <p>Manage client profiles and contact details.</p>
+            <span class="card-link">Manage Clients →</span>
+
+        </a>
+
+        <a th:href="@{/appointments}"
+           class="quick-access-card">
+
+            <span class="card-number"
+                  th:text="${isManager ? '03' : '02'}">
+</span>
+            <h3>Appointments</h3>
+            <p>Manage bookings and appointment status.</p>
+            <span class="card-link">View Appointments →</span>
+
+        </a>
+
+        <a th:if="${isManager}"
+           th:href="@{/services}"
+           class="quick-access-card">
+
+            <span class="card-number">04</span>
+            <h3>Services</h3>
+            <p>Manage treatments, prices and durations.</p>
+            <span class="card-link">Manage Services →</span>
+
+        </a>
+
+        <a th:if="${isManager}"
+           th:href="@{/staff}"
+           class="quick-access-card">
+
+            <span class="card-number">05</span>
+            <h3>Staff</h3>
+            <p>Manage salon employees and their profiles.</p>
+            <span class="card-link">Manage Staff →</span>
+
+        </a>
+
+        <a th:if="${isManager}"
+           th:href="@{/staff/accounts}"
+           class="quick-access-card">
+
+            <span class="card-number">06</span>
+            <h3>Staff Accounts</h3>
+            <p>Create secure employee login credentials.</p>
+            <span class="card-link">Manage Accounts →</span>
+
+        </a>
+
+    </div>
+
+</main>
+
+<footer class="home-footer">
+
+    <h3>BeautySalon</h3>
+
+    <p>Your Beauty. Your Moment.</p>
+
+    <div class="footer-links">
+
+        <a th:href="@{/}">Home</a>
+        <a th:href="@{/catalogue}">Our Services</a>
+
+    </div>
+
+    <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

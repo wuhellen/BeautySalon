@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Clients - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Client Management</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/clients}">Clients</a>
+
+    <a th:href="@{/appointments}">Appointments</a>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="admin-page">
+
+  <div class="admin-heading">
+
+        <span class="eyebrow">
+            SALON MANAGEMENT
+        </span>
+
+    <h2>Client Management</h2>
+
+    <p>
+      Manage your salon's client information
+      and contact details.
+    </p>
+
+  </div>
+
+  <!-- Displays client management feedback -->
+  <div class="alert alert-error"
+       role="alert"
+       th:if="${error}"
+       th:text="${error}">
+  </div>
+
+  <div class="alert alert-success"
+       role="status"
+       th:if="${success}"
+       th:text="${success}">
+  </div>
+
+  <section class="admin-panel">
+
+    <div class="admin-panel-heading">
+
+      <h2>Add New Client</h2>
+
+      <p>
+        Enter the client's personal and contact information.
+      </p>
+
+    </div>
+
+    <!-- Collects information for a new client -->
+    <form th:action="@{/clients/add}"
+          method="post"
+          class="admin-form">
+
+      <div class="admin-form-grid">
+
+        <div class="admin-field">
+
+          <label for="name">Full name</label>
+
+          <input type="text"
+                 id="name"
+                 name="name"
+                 placeholder="Enter full name"
+                 required>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="email">Email address</label>
+
+          <input type="email"
+                 id="email"
+                 name="email"
+                 placeholder="Enter email address"
+                 required>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="phone">Phone number</label>
+
+          <input type="tel"
+                 id="phone"
+                 name="phone"
+                 placeholder="Enter phone number"
+                 required>
+
+        </div>
+
+      </div>
+
+      <div class="admin-form-actions">
+
+        <button type="submit"
+                class="admin-primary-button">
+
+          + Add Client
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <section class="admin-panel">
+
+    <div class="admin-list-heading">
+
+      <div>
+
+        <h2>Registered Clients</h2>
+
+        <p>
+          View and manage existing client records.
+        </p>
+
+      </div>
+
+      <!-- Displays the total number of registered clients -->
+      <span class="admin-record-count"
+            th:text="${clients.size() + ' clients'}">
+            </span>
+
+    </div>
+
+    <!-- Displays an empty state when no clients exist -->
+    <div class="admin-empty-state"
+         th:if="${clients.isEmpty()}">
+
+      <h3>No clients registered yet.</h3>
+
+      <p>
+        Add your first client using the form above.
+      </p>
+
+    </div>
+
+    <!-- Displays registered client information -->
+    <div class="admin-table-wrapper"
+         th:unless="${clients.isEmpty()}">
+
+      <table class="admin-table">
+
+        <thead>
+
+        <tr>
+          <th>ID</th>
+          <th>Full Name</th>
+          <th>Email Address</th>
+          <th>Phone Number</th>
+          <th>Actions</th>
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        <tr th:each="client : ${clients}">
+
+          <td class="record-id"
+              th:text="${'#' + client.id}">
+          </td>
+
+          <td class="record-name"
+              th:text="${client.name}">
+          </td>
+
+          <td th:text="${client.email}">
+          </td>
+
+          <td th:text="${client.phone}">
+          </td>
+
+          <td>
+
+            <div class="admin-table-actions">
+
+              <a class="admin-edit-button"
+                 th:href="@{/clients/edit(id=${client.id})}">
+
+                Edit
+
+              </a>
+
+              <!-- Requests confirmation before deleting a client -->
+              <form th:action="@{/clients/delete}"
+                    method="post"
+                    onsubmit="return confirm('Are you sure you want to delete this client?');">
+
+                <input type="hidden"
+                       name="id"
+                       th:value="${client.id}">
+
+                <button type="submit"
+                        class="admin-delete-button">
+
+                  Delete
+
+                </button>
+
+              </form>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <a class="back-link" th:href="@{/}">
+    ← Back to Home
+  </a>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Salon Management System</p>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

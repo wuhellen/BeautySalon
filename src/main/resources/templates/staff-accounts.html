@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Staff Accounts - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Staff Account Management</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/dashboard}">Dashboard</a>
+
+    <a th:href="@{/clients}">Clients</a>
+
+    <a th:href="@{/services}">Manage Services</a>
+
+    <a th:href="@{/staff}">Staff</a>
+
+    <a th:href="@{/appointments}">Appointments</a>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="admin-page">
+
+  <div class="admin-heading">
+
+        <span class="eyebrow">
+            ACCOUNT MANAGEMENT
+        </span>
+
+    <h2>Staff Accounts</h2>
+
+    <p>
+      Provide your salon professionals with secure
+      access to the management system.
+    </p>
+
+  </div>
+
+  <!-- Displays account creation feedback -->
+  <div class="alert alert-success"
+       role="status"
+       th:if="${success}"
+       th:text="${success}">
+  </div>
+
+  <div class="alert alert-error"
+       role="alert"
+       th:if="${error}"
+       th:text="${error}">
+  </div>
+
+  <div class="staff-accounts-layout">
+
+    <section class="admin-panel">
+
+      <div class="admin-panel-heading">
+
+        <h2>Create Staff Account</h2>
+
+        <p>
+          Create login credentials for an existing
+          staff member.
+        </p>
+
+      </div>
+
+      <!-- Displays the number of eligible staff members -->
+      <span class="admin-record-count"
+            th:text="${staffMembers.size() + ' eligible staff members'}">
+            </span>
+
+      <!-- Displays an empty state when no eligible employees remain -->
+      <div class="admin-empty-state staff-accounts-empty"
+           th:if="${#lists.isEmpty(staffMembers)}">
+
+        <h3>No eligible staff members.</h3>
+
+        <p>
+          No staff members are currently eligible
+          for account creation.
+        </p>
+
+        <a class="back-link"
+           th:href="@{/staff}">
+
+          View Staff Management
+
+        </a>
+
+      </div>
+
+      <!-- Collects credentials for the selected employee -->
+      <form class="admin-form staff-credentials-form"
+            th:action="@{/staff/accounts/create}"
+            method="post"
+            th:unless="${#lists.isEmpty(staffMembers)}">
+
+        <div class="admin-field">
+
+          <label for="staffId">
+            Select staff member
+          </label>
+
+          <select id="staffId"
+                  name="staffId"
+                  required>
+
+            <option value="">
+              Choose a staff member
+            </option>
+
+            <option th:each="staff : ${staffMembers}"
+                    th:value="${staff.id}"
+                    th:text="${staff.name + ' - ' + staff.email}">
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="password">
+            Password
+          </label>
+
+          <input type="password"
+                 id="password"
+                 name="password"
+                 placeholder="Create a secure password"
+                 autocomplete="new-password"
+                 minlength="8"
+                 aria-describedby="staff-password-hint"
+                 required>
+
+          <p class="staff-password-hint"
+             id="staff-password-hint">
+
+            Use at least 8 characters.
+
+          </p>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="confirmPassword">
+            Confirm password
+          </label>
+
+          <input type="password"
+                 id="confirmPassword"
+                 name="confirmPassword"
+                 placeholder="Confirm password"
+                 autocomplete="new-password"
+                 minlength="8"
+                 required>
+
+        </div>
+
+        <!-- Explains the permissions assigned to new accounts -->
+        <div class="booking-notice">
+
+          <strong>Account permissions</strong>
+
+          <p>
+            This account will automatically
+            receive Staff permissions.
+          </p>
+
+        </div>
+
+        <button type="submit"
+                class="admin-primary-button staff-create-button">
+
+          Create Staff Account
+
+        </button>
+
+      </form>
+
+    </section>
+
+    <!-- Explains the access available to staff accounts -->
+    <aside class="admin-panel staff-permissions-panel">
+
+            <span class="eyebrow">
+                ROLE-BASED ACCESS
+            </span>
+
+      <h2>Staff Permissions</h2>
+
+      <p>
+        Staff accounts provide controlled access
+        to daily salon operations.
+      </p>
+
+      <div class="permission-group">
+
+        <h3>Allowed Access</h3>
+
+        <ul class="permission-list allowed-permissions">
+
+          <li>View and manage clients</li>
+
+          <li>View and manage appointments</li>
+
+          <li>Confirm customer bookings</li>
+
+          <li>Cancel appointments</li>
+
+        </ul>
+
+      </div>
+
+      <div class="permission-group">
+
+        <h3>Restricted Access</h3>
+
+        <ul class="permission-list restricted-permissions">
+
+          <li>Manager dashboard</li>
+
+          <li>Service management</li>
+
+          <li>Staff management</li>
+
+          <li>Staff account creation</li>
+
+        </ul>
+
+      </div>
+
+      <div class="staff-security-notice">
+
+        <h3>Account Security</h3>
+
+        <p>
+          Each staff member receives individual
+          login credentials. Passwords should
+          never be shared with other employees.
+        </p>
+
+      </div>
+
+    </aside>
+
+  </div>
+
+  <a class="back-link"
+     th:href="@{/staff}">
+
+    ← Back to Staff Management
+
+  </a>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Salon Management System</p>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

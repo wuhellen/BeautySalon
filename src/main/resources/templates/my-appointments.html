@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>My Appointments - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Your Beauty. Your Moment.</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/catalogue}">Our Services</a>
+
+    <a th:href="@{/customer/book}">
+      Book Appointment
+    </a>
+
+    <a th:href="@{/customer/appointments}">
+      My Appointments
+    </a>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="customer-appointments-page">
+
+  <div class="customer-appointments-heading">
+
+        <span class="eyebrow">
+            YOUR BEAUTY JOURNEY
+        </span>
+
+    <h2>My Appointments</h2>
+
+    <p>
+      View and manage your beauty appointments
+      in one place.
+    </p>
+
+  </div>
+
+  <!-- Displays appointment feedback -->
+  <div class="alert alert-success"
+       role="status"
+       th:if="${success}"
+       th:text="${success}">
+  </div>
+
+  <div class="alert alert-error"
+       role="alert"
+       th:if="${error}"
+       th:text="${error}">
+  </div>
+
+  <!-- Displays an empty state for customers without bookings -->
+  <section class="customer-empty-state"
+           th:if="${#lists.isEmpty(appointments)}">
+
+        <span class="eyebrow">
+            YOUR NEXT BEAUTY MOMENT
+        </span>
+
+    <h2>No appointments yet.</h2>
+
+    <p>
+      Take a moment for yourself and discover
+      our available beauty treatments.
+    </p>
+
+    <a class="booking-button"
+       th:href="@{/customer/book}">
+
+      Book Your First Appointment
+
+    </a>
+
+    <a class="back-link"
+       th:href="@{/catalogue}">
+
+      Explore Our Services
+
+    </a>
+
+  </section>
+
+  <!-- Displays appointments belonging to the authenticated customer -->
+  <div class="customer-appointments-grid"
+       th:unless="${#lists.isEmpty(appointments)}">
+
+    <article class="customer-appointment-card"
+             th:each="appointment : ${appointments}"
+             th:with="canCancel=${appointment.status != 'Cancelled'
+                 and appointment.date.atTime(appointment.time)
+                 .isAfter(#temporals.createNow())}">
+
+      <div class="customer-appointment-header">
+
+        <div>
+
+          <h3 th:text="${appointment.service.name}">
+          </h3>
+
+          <p th:text="${appointment.service.description}">
+          </p>
+
+        </div>
+
+        <span class="appointment-status"
+              th:classappend="${#strings.toLowerCase(appointment.status)}"
+              th:text="${appointment.status}">
+                </span>
+
+      </div>
+
+      <div class="customer-appointment-details">
+
+        <div class="appointment-detail">
+
+                    <span class="detail-label">
+                        Appointment Date
+                    </span>
+
+          <strong th:text="${#temporals.format(
+                    appointment.date, 'dd/MM/yyyy')}">
+          </strong>
+
+        </div>
+
+        <div class="appointment-detail">
+
+                    <span class="detail-label">
+                        Appointment Time
+                    </span>
+
+          <strong th:text="${#temporals.format(
+                    appointment.time, 'HH:mm')}">
+          </strong>
+
+        </div>
+
+        <div class="appointment-detail">
+
+                    <span class="detail-label">
+                        Professional
+                    </span>
+
+          <strong th:text="${appointment.staff.name}">
+          </strong>
+
+        </div>
+
+        <div class="appointment-detail">
+
+                    <span class="detail-label">
+                        Treatment Duration
+                    </span>
+
+          <strong th:text="${appointment.service.duration
+                    + ' minutes'}">
+          </strong>
+
+        </div>
+
+      </div>
+
+      <!-- Explains the current appointment status -->
+      <div class="customer-appointment-notice"
+           th:if="${appointment.status == 'Pending'}">
+
+        Your appointment is awaiting salon confirmation.
+
+      </div>
+
+      <div class="customer-appointment-notice confirmed-notice"
+           th:if="${appointment.status == 'Confirmed'}">
+
+        Your appointment has been confirmed.
+
+      </div>
+
+      <div class="customer-appointment-notice cancelled-notice"
+           th:if="${appointment.status == 'Cancelled'}">
+
+        This appointment has been cancelled.
+
+      </div>
+
+      <div class="customer-appointment-actions">
+
+        <!-- Allows cancellation of future active bookings -->
+        <form th:if="${canCancel}"
+              th:action="@{/customer/appointments/cancel}"
+              method="post"
+              onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+          <input type="hidden"
+                 name="id"
+                 th:value="${appointment.id}">
+
+          <button type="submit"
+                  class="customer-cancel-button">
+
+            Cancel Appointment
+
+          </button>
+
+        </form>
+
+        <span class="appointment-no-actions"
+              th:unless="${canCancel}">
+
+                    No actions available
+
+                </span>
+
+      </div>
+
+    </article>
+
+  </div>
+
+  <div class="customer-booking-cta"
+       th:unless="${#lists.isEmpty(appointments)}">
+
+        <span class="eyebrow">
+            MAKE TIME FOR YOURSELF
+        </span>
+
+    <h2>Ready for another beauty moment?</h2>
+
+    <p>
+      Discover our treatments and plan your next visit.
+    </p>
+
+    <a class="booking-button"
+       th:href="@{/customer/book}">
+
+      Book New Appointment
+
+    </a>
+
+  </div>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Your Beauty. Your Moment.</p>
+
+  <div class="footer-links">
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/catalogue}">Our Services</a>
+
+  </div>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

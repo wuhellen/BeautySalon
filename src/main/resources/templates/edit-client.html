@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Edit Client - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Client Management</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/clients}">Clients</a>
+
+    <a th:href="@{/appointments}">Appointments</a>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="admin-page admin-edit-page">
+
+  <div class="admin-heading">
+
+        <span class="eyebrow">
+            CLIENT MANAGEMENT
+        </span>
+
+    <h2>Edit Client</h2>
+
+    <p>
+      Update your client's personal
+      and contact information.
+    </p>
+
+  </div>
+
+  <!-- Displays client update feedback -->
+  <div class="alert alert-error"
+       role="alert"
+       th:if="${error}"
+       th:text="${error}">
+  </div>
+
+  <div class="alert alert-success"
+       role="status"
+       th:if="${success}"
+       th:text="${success}">
+  </div>
+
+  <section class="admin-panel admin-edit-panel">
+
+    <!-- Identifies the client being edited -->
+    <div class="edit-record-header">
+
+      <div class="edit-record-avatar"
+           th:text="${#strings.substring(client.name, 0, 1)}">
+      </div>
+
+      <div>
+
+        <h2 th:text="${client.name}">
+        </h2>
+
+        <p th:text="${'Client #' + client.id}">
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- Updates the selected client's information -->
+    <form class="admin-form admin-edit-form"
+          th:action="@{/clients/update}"
+          method="post">
+
+      <input type="hidden"
+             name="id"
+             th:value="${client.id}">
+
+      <div class="admin-field">
+
+        <label for="name">Full name</label>
+
+        <input type="text"
+               id="name"
+               name="name"
+               th:value="${client.name}"
+               required>
+
+      </div>
+
+      <div class="admin-field">
+
+        <label for="email">Email address</label>
+
+        <input type="email"
+               id="email"
+               name="email"
+               th:value="${client.email}"
+               required>
+
+      </div>
+
+      <div class="admin-field">
+
+        <label for="phone">Phone number</label>
+
+        <input type="tel"
+               id="phone"
+               name="phone"
+               th:value="${client.phone}"
+               required>
+
+      </div>
+
+      <!-- Provides information about linked customer accounts -->
+      <div class="booking-notice">
+
+        <strong>Client information</strong>
+
+        <p>
+          Email addresses linked to existing
+          customer accounts cannot be changed.
+        </p>
+
+      </div>
+
+      <div class="admin-edit-actions">
+
+        <button type="submit"
+                class="admin-primary-button">
+
+          Save Changes
+
+        </button>
+
+        <a class="admin-cancel-button"
+           th:href="@{/clients}">
+
+          Cancel
+
+        </a>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <a class="back-link"
+     th:href="@{/clients}">
+
+    ← Back to Client Management
+
+  </a>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Salon Management System</p>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

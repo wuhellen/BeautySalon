@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Appointments - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Appointment Management</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/clients}">Clients</a>
+
+    <a th:href="@{/appointments}">Appointments</a>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="admin-page">
+
+  <div class="admin-heading">
+
+        <span class="eyebrow">
+            SALON MANAGEMENT
+        </span>
+
+    <h2>Appointment Management</h2>
+
+    <p>
+      Manage customer bookings, confirm appointments
+      and organise your salon's schedule.
+    </p>
+
+  </div>
+
+  <!-- Displays appointment management feedback -->
+  <div class="alert alert-error"
+       role="alert"
+       th:if="${error}"
+       th:text="${error}">
+  </div>
+
+  <div class="alert alert-success"
+       role="status"
+       th:if="${success}"
+       th:text="${success}">
+  </div>
+
+  <section class="admin-panel">
+
+    <div class="admin-panel-heading">
+
+      <h2>Book New Appointment</h2>
+
+      <p>
+        Select a client, treatment, professional
+        and preferred appointment time.
+      </p>
+
+    </div>
+
+    <!-- Displays missing booking requirements -->
+    <div class="admin-empty-state"
+         th:if="${clients.isEmpty() or services.isEmpty() or staffMembers.isEmpty()}">
+
+      <h3>Booking unavailable</h3>
+
+      <p>
+        At least one client, service and staff member
+        must be registered before booking an appointment.
+      </p>
+
+    </div>
+
+    <!-- Collects the information required for a new appointment -->
+    <form th:action="@{/appointments/add}"
+          method="post"
+          class="admin-form"
+          th:unless="${clients.isEmpty() or services.isEmpty() or staffMembers.isEmpty()}">
+
+      <div class="admin-form-grid">
+
+        <div class="admin-field">
+
+          <label for="clientId">Client</label>
+
+          <select id="clientId"
+                  name="clientId"
+                  required>
+
+            <option value="">
+              Select a client
+            </option>
+
+            <option th:each="client : ${clients}"
+                    th:value="${client.id}"
+                    th:text="${client.name}">
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="serviceId">Service</label>
+
+          <select id="serviceId"
+                  name="serviceId"
+                  required>
+
+            <option value="">
+              Select a service
+            </option>
+
+            <option th:each="service : ${services}"
+                    th:value="${service.id}"
+                    th:text="${service.name + ' - ' + service.description}">
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="staffId">Professional</label>
+
+          <select id="staffId"
+                  name="staffId"
+                  required>
+
+            <option value="">
+              Select a staff member
+            </option>
+
+            <option th:each="staff : ${staffMembers}"
+                    th:value="${staff.id}"
+                    th:text="${staff.name}">
+            </option>
+
+          </select>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="date">Appointment date</label>
+
+          <input type="date"
+                 id="date"
+                 name="date"
+                 required>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="time">Appointment time</label>
+
+          <input type="time"
+                 id="time"
+                 name="time"
+                 required>
+
+        </div>
+
+      </div>
+
+      <!-- Explains the initial appointment status -->
+      <div class="booking-notice admin-booking-notice">
+
+        <strong>Booking information</strong>
+
+        <p>
+          New appointments are initially registered
+          as Pending and must be confirmed by
+          a staff member or manager.
+        </p>
+
+      </div>
+
+      <div class="admin-form-actions">
+
+        <button type="submit"
+                class="admin-primary-button">
+
+          + Book Appointment
+
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <section class="admin-panel">
+
+    <div class="admin-list-heading">
+
+      <div>
+
+        <h2>Registered Appointments</h2>
+
+        <p>
+          View, update and manage existing bookings.
+        </p>
+
+      </div>
+
+      <!-- Displays the total number of appointments -->
+      <span class="admin-record-count"
+            th:text="${appointments.size() + ' appointments'}">
+            </span>
+
+    </div>
+
+    <!-- Explains the available appointment statuses -->
+    <div class="appointment-status-legend">
+
+            <span class="admin-appointment-status pending">
+                Pending
+            </span>
+
+      <span class="admin-appointment-status confirmed">
+                Confirmed
+            </span>
+
+      <span class="admin-appointment-status cancelled">
+                Cancelled
+            </span>
+
+    </div>
+
+    <!-- Displays an empty state when no appointments exist -->
+    <div class="admin-empty-state"
+         th:if="${appointments.isEmpty()}">
+
+      <h3>No appointments registered yet.</h3>
+
+      <p>
+        Book your first appointment using
+        the form above.
+      </p>
+
+    </div>
+
+    <!-- Displays registered appointments and their current status -->
+    <div class="admin-table-wrapper"
+         th:unless="${appointments.isEmpty()}">
+
+      <table class="admin-table admin-appointments-table">
+
+        <thead>
+
+        <tr>
+          <th>ID</th>
+          <th>Client</th>
+          <th>Service</th>
+          <th>Professional</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+
+        </thead>
+
+        <tbody>
+
+        <tr th:each="appointment : ${appointments}">
+
+          <td class="record-id"
+              th:text="${'#' + appointment.id}">
+          </td>
+
+          <td class="record-name"
+              th:text="${appointment.client.name}">
+          </td>
+
+          <td>
+
+                        <span class="appointment-service-name"
+                              th:text="${appointment.service.name}">
+                        </span>
+
+            <span class="appointment-service-description"
+                  th:text="${appointment.service.description}">
+                        </span>
+
+          </td>
+
+          <td th:text="${appointment.staff.name}">
+          </td>
+
+          <td class="appointment-date-cell"
+              th:text="${#temporals.format(appointment.date, 'dd/MM/yyyy')}">
+          </td>
+
+          <td class="appointment-time-cell"
+              th:text="${#temporals.format(appointment.time, 'HH:mm')}">
+          </td>
+
+          <td>
+
+            <!-- Applies a visual style based on the appointment status -->
+            <span class="admin-appointment-status"
+                  th:classappend="${#strings.toLowerCase(appointment.status)}"
+                  th:text="${appointment.status}">
+                        </span>
+
+          </td>
+
+          <td>
+
+            <div class="admin-table-actions">
+
+              <!-- Allows editing of appointments that are not cancelled -->
+              <a class="admin-edit-button"
+                 th:if="${appointment.status != 'Cancelled'}"
+                 th:href="@{/appointments/edit(id=${appointment.id})}">
+
+                Edit
+
+              </a>
+
+              <!-- Allows confirmation of pending appointments only -->
+              <form th:if="${appointment.status == 'Pending'}"
+                    th:action="@{/appointments/confirm}"
+                    method="post">
+
+                <input type="hidden"
+                       name="id"
+                       th:value="${appointment.id}">
+
+                <button type="submit"
+                        class="admin-confirm-button">
+
+                  Confirm
+
+                </button>
+
+              </form>
+
+              <!-- Allows cancellation of active appointments -->
+              <form th:if="${appointment.status != 'Cancelled'}"
+                    th:action="@{/appointments/cancel}"
+                    method="post"
+                    onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+                <input type="hidden"
+                       name="id"
+                       th:value="${appointment.id}">
+
+                <button type="submit"
+                        class="admin-delete-button">
+
+                  Cancel
+
+                </button>
+
+              </form>
+
+              <!-- Prevents further actions on cancelled appointments -->
+              <span class="appointment-no-actions"
+                    th:if="${appointment.status == 'Cancelled'}">
+
+                                No actions available
+
+                            </span>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <a class="back-link" th:href="@{/}">
+    ← Back to Home
+  </a>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Salon Management System</p>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>

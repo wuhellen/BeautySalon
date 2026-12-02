@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Edit Service - BeautySalon</title>
+
+  <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<header class="home-header">
+
+  <div class="brand">
+    <h1>BeautySalon</h1>
+    <p>Service Management</p>
+  </div>
+
+  <nav>
+
+    <a th:href="@{/}">Home</a>
+
+    <a th:href="@{/dashboard}">Dashboard</a>
+
+    <a th:href="@{/clients}">Clients</a>
+
+    <a th:href="@{/services}">Manage Services</a>
+
+    <a th:href="@{/staff}">Staff</a>
+
+    <a th:href="@{/appointments}">Appointments</a>
+
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+
+  </nav>
+
+</header>
+
+<main class="admin-page admin-edit-page">
+
+  <div class="admin-heading">
+
+        <span class="eyebrow">
+            SERVICE MANAGEMENT
+        </span>
+
+    <h2>Edit Service</h2>
+
+    <p>
+      Update treatment details, pricing
+      and appointment duration.
+    </p>
+
+  </div>
+
+  <!-- Displays service update feedback -->
+  <div class="alert alert-error"
+       role="alert"
+       th:if="${error}"
+       th:text="${error}">
+  </div>
+
+  <div class="alert alert-success"
+       role="status"
+       th:if="${success}"
+       th:text="${success}">
+  </div>
+
+  <section class="admin-panel admin-edit-panel">
+
+    <!-- Identifies the service being edited -->
+    <div class="edit-record-header">
+
+      <div class="edit-record-avatar"
+           th:text="${#strings.substring(service.name, 0, 1)}">
+      </div>
+
+      <div>
+
+        <h2 th:text="${service.name}">
+        </h2>
+
+        <p th:text="${'Service #' + service.id}">
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- Updates the selected service information -->
+    <form class="admin-form admin-edit-form"
+          th:action="@{/services/update}"
+          method="post">
+
+      <input type="hidden"
+             name="id"
+             th:value="${service.id}">
+
+      <div class="admin-field">
+
+        <label for="name">Service name</label>
+
+        <input type="text"
+               id="name"
+               name="name"
+               th:value="${service.name}"
+               required>
+
+      </div>
+
+      <div class="admin-field">
+
+        <label for="description">Description</label>
+
+        <input type="text"
+               id="description"
+               name="description"
+               th:value="${service.description}"
+               required>
+
+      </div>
+
+      <div class="admin-form-grid service-form-grid">
+
+        <div class="admin-field">
+
+          <label for="price">Price (€)</label>
+
+          <!-- Prevents negative service prices -->
+          <input type="number"
+                 id="price"
+                 name="price"
+                 th:value="${service.price}"
+                 min="0"
+                 step="0.01"
+                 required>
+
+        </div>
+
+        <div class="admin-field">
+
+          <label for="duration">
+            Duration (minutes)
+          </label>
+
+          <!-- Requires a positive appointment duration -->
+          <input type="number"
+                 id="duration"
+                 name="duration"
+                 th:value="${service.duration}"
+                 min="1"
+                 step="1"
+                 required>
+
+        </div>
+
+      </div>
+
+      <!-- Explains duration restrictions for existing appointments -->
+      <div class="booking-notice">
+
+        <strong>Service information</strong>
+
+        <p>
+          Service duration cannot be changed
+          while non-cancelled appointments
+          are linked to this service.
+        </p>
+
+      </div>
+
+      <div class="admin-edit-actions">
+
+        <button type="submit"
+                class="admin-primary-button">
+
+          Save Changes
+
+        </button>
+
+        <a class="admin-cancel-button"
+           th:href="@{/services}">
+
+          Cancel
+
+        </a>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <a class="back-link"
+     th:href="@{/services}">
+
+    ← Back to Service Management
+
+  </a>
+
+</main>
+
+<footer class="home-footer">
+
+  <h3>BeautySalon</h3>
+
+  <p>Salon Management System</p>
+
+  <p>© 2026 BeautySalon. All rights reserved.</p>
+
+</footer>
+
+</body>
+</html>
